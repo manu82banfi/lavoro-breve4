@@ -1,0 +1,11 @@
+
+{
+  "name": "Verifica compatibilità stampi",
+  "short_name": "Compatibilità",
+  "description": "Verifica compatibilità tra presse e stampi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#171b20",
+  "theme_color": "#20252b"
+}

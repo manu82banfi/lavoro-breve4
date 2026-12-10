@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#20252b">
+  <title>Programmazione ordini</title>
+
+  <link rel="stylesheet" href="./css/programmazione.css">
+  <link rel="manifest" href="./manifest.json">
+</head>
+
+<body>
+
+  <main class="page-container">
+
+    <header class="page-header">
+      <div>
+        <h1>Programmazione ordini</h1>
+        <p>Gestione degli ordini programmati sulle presse</p>
+      </div>
+
+      <a class="back-link" href="./index.html">
+        Verifica compatibilità
+      </a>
+    </header>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <div>
+          <h2 id="form-title">Inserimento nuovo ordine</h2>
+          <p>Inserisci i dati dell'ordine da programmare.</p>
+        </div>
+      </div>
+
+      <form id="order-form">
+
+        <div class="form-grid">
+
+          <div class="field">
+            <label for="order-press">Pressa</label>
+            <select id="order-press" required>
+              <option value="">Caricamento presse...</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="order-number">Numero ordine</label>
+            <input
+              type="text"
+              id="order-number"
+              placeholder="Es. 665544"
+              autocomplete="off"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="order-mold">Numero stampo</label>
+            <input
+              type="text"
+              id="order-mold"
+              placeholder="Es. 44PI0052"
+              autocomplete="off"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="order-quantity">Quantità (pz)</label>
+            <input
+              type="number"
+              id="order-quantity"
+              min="1"
+              step="1"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="order-cycle">Ciclo produzione (pz/h)</label>
+            <input
+              type="number"
+              id="order-cycle"
+              min="1"
+              step="1"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="order-material">Codice materiale</label>
+            <input
+              type="text"
+              id="order-material"
+              placeholder="Es. 18062406 ABS"
+              autocomplete="off"
+              required
+            >
+          </div>
+
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="save-order-button">
+            INSERISCI ORDINE
+          </button>
+
+          <button
+            type="button"
+            id="cancel-edit-button"
+            class="secondary-button hidden"
+          >
+            ANNULLA MODIFICA
+          </button>
+        </div>
+
+      </form>
+
+      <div id="compatibility-result" class="compatibility-result hidden"></div>
+
+      <p id="page-status" class="page-status">
+        Caricamento dati...
+      </p>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <div>
+          <h2>Situazione presse</h2>
+          <p>Seleziona una pressa per visualizzare e ordinare i suoi ordini.</p>
+        </div>
+
+        <span id="press-counter" class="counter"></span>
+      </div>
+
+      <div class="table-wrapper">
+
+        <table class="main-table">
+          <thead>
+            <tr>
+              <th>Pressa</th>
+              <th>Primo ordine</th>
+              <th>Stampo</th>
+              <th>Quantità</th>
+              <th>Ciclo</th>
+              <th>Materiale</th>
+              <th></th>
+            </tr>
+          </thead>
+
+          <tbody id="press-table-body">
+            <tr>
+              <td colspan="7" class="empty-cell">
+                Caricamento...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+    <footer>
+      <a href="./index.html">Verifica compatibilità</a>
+      <span>Strumento dimostrativo</span>
+    </footer>
+
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/compatibility.js"></script>
+  <script src="./js/programmazione.js"></script>
+
+</body>
+</html>

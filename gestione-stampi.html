@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#20252b">
+  <title>Gestione stampi</title>
+  <link rel="stylesheet" href="./css/gestione-stampi.css">
+</head>
+<body>
+  <main class="page">
+
+    <!-- INTESTAZIONE -->
+    <header class="topbar">
+      <div class="title-row">
+        <h1>Gestione stampi</h1>
+        <p class="subtitle">Inserisci, modifica e organizza l'archivio stampi online</p>
+      </div>
+
+      <a class="back-link" href="./index.html">← Verifica compatibilità</a>
+    </header>
+
+    <!-- DATI PRINCIPALI E LISTE -->
+    <form id="mold-form" class="layout">
+
+      <!-- DATI PRINCIPALI DELLO STAMPO -->
+      <section class="panel form-panel">
+        <div class="panel-heading">
+          <div>
+            <h2 id="form-title">Nuovo stampo</h2>
+            <p>Compila le caratteristiche e salva nell'archivio online.</p>
+          </div>
+          <span id="edit-indicator" class="edit-indicator">NUOVO</span>
+        </div>
+
+        <div class="field full">
+          <label for="numero">Numero stampo *</label>
+          <input
+            id="numero"
+            name="numero"
+            type="text"
+            required
+            maxlength="40"
+            autocomplete="off"
+            autocapitalize="characters"
+          >
+        </div>
+
+        <h3 class="section-title">Caratteristiche stampo</h3>
+
+        <div class="checks-grid">
+          <label class="check">
+            <input type="checkbox" id="versioni_macchina">
+            Versione in macchina
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="versioni_officina">
+            Versioni in officina
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="robot" checked>
+            Robot richiesto
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="cesoia">
+            Cesoia richiesta
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="acqua">
+            Acqua richiesta
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="presa_fissa">
+            Presa in fissa
+          </label>
+          
+          <label class="check">
+            <input type="checkbox" id="olio">
+            Olio richiesto
+          </label>
+        </div>
+
+        <!-- MARTINETTI: VISIBILE SOLO CON OLIO -->
+        <div class="field compact" id="martinetti-container" hidden>
+          <label for="martinetti">Martinetti richiesti</label>
+          <select id="martinetti">
+            <option value="0" selected>0</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+          </select>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="save-button" class="primary">
+            Salva stampo
+          </button>
+
+          <button type="button" id="cancel-button" class="secondary">
+            Annulla / Nuovo
+          </button>
+
+          <button type="button" id="delete-button" class="danger" disabled>
+            Elimina stampo
+          </button>
+        </div>
+
+        <p id="form-message" class="form-message" role="status"></p>
+      </section>
+
+      <!-- ELENCHI E PULSANTI -->
+      <aside class="panel lists-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Elenchi di stampi e presse</h2>
+            <p>Inserisci eventuali stampi gemelli e le presse da evitare o preferire.</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="stampi_gemelli">Stampi gemelli</label>
+          <input
+            id="stampi_gemelli"
+            type="text"
+            placeholder="Es. 44PI0051, 44PI0062"
+          >
+          <small>Inserisci più numeri separati da virgola.</small>
+        </div>
+
+        <div class="field">
+          <label for="presse_vietate">Presse vietate</label>
+          <input
+            id="presse_vietate"
+            type="text"
+            placeholder="Es. 105, 108, 203"
+          >
+          <small>
+            Se viene selezionata una di queste presse, lo stampo risulterà non compatibile.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="presse_dedicate">Presse dedicate</label>
+          <input
+            id="presse_dedicate"
+            type="text"
+            placeholder="Es. 101, 102"
+          >
+          <small>
+            Se viene selezionata una pressa diversa, apparirà un avviso giallo.
+          </small>
+        </div>
+
+        <div class="list-tools">
+          <button type="button" class="secondary" id="new-button">
+            + Nuovo stampo
+          </button>
+
+          <button type="button" class="secondary" id="export-button">
+            Esporta JSON
+          </button>
+
+          <label class="file-button secondary">
+            Importa JSON
+            <input
+              type="file"
+              id="import-file"
+              accept=".json,application/json"
+            >
+          </label>
+        </div>
+      </aside>
+
+    </form>
+
+    <!-- ARCHIVIO ESPANDIBILE, CHIUSO DI DEFAULT -->
+    <details class="panel archive-panel">
+      <summary>
+        <span>Archivio stampi</span>
+        <span class="archive-hint">Apri / chiudi elenco</span>
+      </summary>
+
+      <!-- RICERCA ALL'INTERNO DELL'ARCHIVIO -->
+      <div class="search-wrap">
+        <label for="search-mold">Cerca stampo</label>
+        <input
+          id="search-mold"
+          type="search"
+          placeholder="Numero stampo..."
+        >
+      </div>
+
+      <p class="archive-description">
+        Seleziona uno stampo per modificarlo.
+      </p>
+
+      <div id="mold-list" class="mold-list">
+        <p class="empty">Caricamento archivio...</p>
+      </div>
+    </details>
+
+    <!-- STATO JSONBIN IN FONDO -->
+    <section class="statusbar">
+      <span id="connection-status">Connessione a JSONBin...</span>
+      <span id="mold-count"></span>
+    </section>
+
+    <footer class="footer-note">
+      Le modifiche vengono salvate direttamente nel BIN JSONBin collegato alla verifica di compatibilità.
+    </footer>
+
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/gestione-stampi.js"></script>
+</body>
+</html>

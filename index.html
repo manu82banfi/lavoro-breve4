@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#20252b">
+  <title>Verifica compatibilità stampi</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="manifest" href="./manifest.json">
+</head>
+
+<body>
+  <main class="container">
+
+    <header class="header">
+      <div>
+        <h1>Verifica compatibilità</h1>
+        <p>Controllo abbinamento pressa / stampo</p>
+      </div>
+      <span class="header-icon">⚙</span>
+    </header>
+
+    <section class="panel">
+      <h2>Maschera di controllo</h2>
+
+      <form id="check-form">
+
+        <div class="field">
+          <label>Pressa</label>
+
+          <div class="press-grid">
+            <div class="press-field">
+              <label for="press-100"></label>
+              <select id="press-100">
+                <option value="">Seleziona</option>
+              </select>
+            </div>
+
+            <div class="press-field">
+              <label for="press-200"></label>
+              <select id="press-200">
+                <option value="">Seleziona</option>
+              </select>
+            </div>
+
+            <div class="press-field">
+              <label for="press-400"></label>
+              <select id="press-400">
+                <option value="">Seleziona</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field mold-field">
+          <label for="mold-number">Stampo</label>
+          <input
+            type="text"
+            id="mold-number"
+            autocomplete="off"
+            autofocus
+            required
+          >
+        </div>
+
+        <button type="submit" id="check-button">
+          VERIFICA COMPATIBILITÀ
+        </button>
+
+      </form>
+
+      <p id="data-status" class="data-status">Caricamento dati...</p>
+
+      <p class="manage-link">
+        <a href="./gestione-stampi.html">Apri gestione stampi</a>
+      </p>
+
+      <p class="manage-link">
+        <a href="./programmazione.html">Apri programmazione ordini</a>
+      </p>
+    </section>
+
+    <section id="result-section" class="panel result-panel hidden">
+      <h2>Risultato verifica</h2>
+      <div id="result-content"></div>
+    </section>
+
+    <footer>
+      <span>Strumento dimostrativo</span>
+    </footer>
+
+  </main>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/compatibility.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

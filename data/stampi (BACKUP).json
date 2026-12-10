@@ -1,0 +1,47 @@
+
+[
+  {
+    "numero": "44PI0092",
+    "versioni_macchina": true,
+    "versioni_officina": false,
+    "cesoia": true,
+    "robot": true,
+    "olio": true,
+    "acqua": false,
+    "martinetti": 2,
+    "presa_fissa": true,
+    "stampi_gemelli": ["44PI0051"],
+    "presse_vietate": [],
+    "presse_dedicate": ["418"]
+  },
+  {
+    "numero": "44PI0051",
+    "versioni_macchina": false,
+    "versioni_officina": true,
+    "cesoia": true,
+    "robot": false,
+    "olio": false,
+    "acqua": false,
+    "martinetti": 1,
+    "presa_fissa": false,
+    "stampi_gemelli": ["44PI0092"],
+    "presse_vietate": [],
+    "presse_dedicate": ["412"]
+
+  },
+  {
+    "numero": "44PI0100",
+    "versioni_macchina": true,
+    "versioni_officina": true,
+    "cesoia": false,
+    "robot": false,
+    "olio": false,
+    "acqua": true,
+    "martinetti": 1,
+    "presa_fissa": false,
+    "stampi_gemelli": [],
+    "presse_vietate": [],
+    "presse_dedicate": []
+
+  }
+]
