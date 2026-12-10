@@ -1,5 +1,7 @@
 const PRESS_URL = "./data/presse.json";
-const BIN_URL = `https://api.jsonbin.io/v3/b/${window.APP_CONFIG.BIN_ID}/latest`;
+
+const BIN_URL =
+  `https://api.jsonbin.io/v3/b/${window.APP_CONFIG.BIN_ID}/latest`;
 
 const BIN_HEADERS = {
   "X-Access-Key": window.APP_CONFIG.ACCESS_KEY
@@ -92,7 +94,10 @@ async function caricaDati() {
 
     if (!moldResponse.ok) {
       const detail = await moldResponse.text();
-      throw new Error(`Errore JSONBin (${moldResponse.status}): ${detail}`);
+
+      throw new Error(
+        `Errore JSONBin (${moldResponse.status}): ${detail}`
+      );
     }
 
     const pressData = await pressResponse.json();
@@ -119,7 +124,9 @@ async function caricaDati() {
     ];
 
     pressSelects.forEach((select, index) => {
-      select.innerHTML = `<option value="">${labels[index]}</option>`;
+      select.innerHTML = `
+        <option value="">${labels[index]}</option>
+      `;
     });
 
     presses.forEach((press, index) => {
@@ -152,59 +159,67 @@ async function caricaDati() {
 
     checkButton.disabled = false;
 
-    // Se arriviamo dalla pagina Programmazione ordini,
-    // preseleziona pressa e stampo indicati nell'indirizzo.
-    await applicaParametriURL();
+    // Gestisce gli eventuali parametri ricevuti dalla pagina ordini.
+    const params = new URLSearchParams(window.location.search);
+    const pressNumber = params.get("press");
+    const moldNumber = params.get("mold");
 
-    if (!new URLSearchParams(window.location.search).has("press")) {
+    if (pressNumber && moldNumber) {
+      eseguiVerificaDaParametri(pressNumber, moldNumber);
+    } else {
       moldInput.focus();
     }
 
   } catch (error) {
     console.error(error);
-    dataStatus.textContent = `Errore nel caricamento: ${error.message}`;
+
+    dataStatus.textContent =
+      `Errore nel caricamento: ${error.message}`;
+
+    checkButton.disabled = true;
   }
 }
 
-async function applicaParametriURL() {
-  const params = new URLSearchParams(window.location.search);
-
-  const pressNumber = params.get("press");
-  const moldNumber = params.get("mold");
-
-  if (!pressNumber || !moldNumber) return;
-
-  const pressIndex = presses.findIndex(
-    press => normalizzaNumero(press.numero) === normalizzaNumero(pressNumber)
+// Seleziona automaticamente pressa e stampo ricevuti nell'URL.
+function eseguiVerificaDaParametri(pressNumber, moldNumber) {
+  const pressIndex = presses.findIndex(press =>
+    normalizzaNumero(press.numero) === normalizzaNumero(pressNumber)
   );
 
   if (pressIndex === -1) {
-    mostraErrore(`La pressa ${pressNumber} non è presente nell'archivio.`);
+    mostraErrore(
+      `La pressa ${pressNumber} non è presente nell'archivio.`
+    );
     return;
   }
 
   const press = presses[pressIndex];
   const campata = determinaCampata(press.numero);
 
-  const selectIndex =
-    campata === "100" ? 0 :
-    campata === "200" ? 1 :
-    campata === "400" ? 2 : -1;
+  let selectIndex = -1;
+
+  if (campata === "100") selectIndex = 0;
+  else if (campata === "200") selectIndex = 1;
+  else if (campata === "400") selectIndex = 2;
 
   if (selectIndex === -1) {
-    mostraErrore(`La pressa ${pressNumber} non appartiene a una campata riconosciuta.`);
+    mostraErrore(
+      `La pressa ${pressNumber} non appartiene a una campata riconosciuta.`
+    );
     return;
   }
 
+  // Svuota tutti i menu prima di selezionare quello corretto.
   pressSelects.forEach(select => {
     select.value = "";
   });
 
   pressSelects[selectIndex].value = String(pressIndex);
-  moldInput.value = moldNumber.toUpperCase();
 
-  // Esegue automaticamente la verifica.
-  form.requestSubmit();
+  moldInput.value = normalizzaNumero(moldNumber);
+
+  // Esegue direttamente la verifica, senza inviare il modulo.
+  eseguiVerificaSelezionata(press, moldInput.value);
 }
 
 function aggiungiInformazione(label, value) {
@@ -233,7 +248,10 @@ function mostraRisultato(press, mold, result) {
     </div>
   `;
 
-  if (result.incompatibilita.length > 0 || result.avvisi.length > 0) {
+  if (
+    result.incompatibilita.length > 0 ||
+    result.avvisi.length > 0
+  ) {
     html += `<div class="result-messages">`;
 
     result.incompatibilita.forEach(message => {
@@ -288,7 +306,9 @@ function mostraRisultato(press, mold, result) {
         ${aggiungiInformazione("Cesoia richiesta", siNo(mold.cesoia))}
         ${aggiungiInformazione(
           "Stampi gemelli",
-          mold.stampi_gemelli?.length ? mold.stampi_gemelli.join(", ") : "Nessuno"
+          mold.stampi_gemelli?.length
+            ? mold.stampi_gemelli.join(", ")
+            : "Nessuno"
         )}
         ${aggiungiInformazione(
           "Presse vietate",
@@ -309,7 +329,9 @@ function mostraRisultato(press, mold, result) {
       <div class="info-grid">
         ${aggiungiInformazione(
           "Tonnellaggio",
-          press.tonnellaggio != null ? `${press.tonnellaggio} t` : "Non indicato"
+          press.tonnellaggio != null
+            ? `${press.tonnellaggio} t`
+            : "Non indicato"
         )}
         ${aggiungiInformazione("Robot", siNo(press.robot))}
         ${aggiungiInformazione("Olio", siNo(press.olio))}
@@ -327,6 +349,29 @@ function mostraRisultato(press, mold, result) {
   `;
 
   resultContent.innerHTML = html;
+
+  resultSection.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+// Esegue la verifica per una pressa e uno stampo già individuati.
+function eseguiVerificaSelezionata(press, moldNumber) {
+  const mold = molds.find(item =>
+    normalizzaNumero(item.numero) === normalizzaNumero(moldNumber)
+  );
+
+  if (!mold) {
+    mostraErrore(
+      `Lo stampo ${moldNumber} non è presente nell’archivio online.`
+    );
+    return;
+  }
+
+  const result = window.eseguiVerificaCompatibilita(press, mold);
+
+  mostraRisultato(press, mold, result);
 }
 
 // Verifica quando viene premuto il pulsante.
@@ -357,25 +402,7 @@ form.addEventListener("submit", event => {
 
   const press = presses[Number(selectedValues[0])];
 
-  const mold = molds.find(item =>
-    normalizzaNumero(item.numero) === moldNumber
-  );
-
-  if (!mold) {
-    mostraErrore(
-      `Lo stampo ${moldNumber} non è presente nell’archivio online.`
-    );
-    return;
-  }
-
-  const result = window.eseguiVerificaCompatibilita(press, mold);
-
-  mostraRisultato(press, mold, result);
-
-  resultSection.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
+  eseguiVerificaSelezionata(press, moldNumber);
 });
 
 // Avvio dell'applicazione.

@@ -56,6 +56,7 @@ function numeroPressa(pressa) {
   return match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
 }
 
+// Ordina gli ordini secondo la posizione impostata.
 function ordiniDellaPressa(numero) {
   return orders
     .filter(order =>
@@ -90,6 +91,99 @@ function creaId() {
   }
 
   return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+// Converte quantità / ciclo in ore e minuti.
+function calcolaTempo(quantita, ciclo) {
+  const q = Number(quantita);
+  const c = Number(ciclo);
+
+  if (!Number.isFinite(q) || !Number.isFinite(c) || q <= 0 || c <= 0) {
+    return "—";
+  }
+
+  const minutiTotali = Math.round((q / c) * 60);
+
+  const ore = Math.floor(minutiTotali / 60);
+  const minuti = minutiTotali % 60;
+
+  if (ore === 0) {
+    return `${minuti} min`;
+  }
+
+  if (minuti === 0) {
+    return `${ore} h`;
+  }
+
+  return `${ore} h ${minuti} min`;
+}
+
+// Recupera il risultato di compatibilità di un ordine.
+function statoCompatibilita(order) {
+  const press = presses.find(item =>
+    normalizzaNumero(item.numero) === normalizzaNumero(order.pressa)
+  );
+
+  const mold = molds.find(item =>
+    normalizzaNumero(item.numero) === normalizzaNumero(order.stampo)
+  );
+
+  if (!press || !mold) {
+    return {
+      stato: "red",
+      descrizione: !mold
+        ? "Stampo non presente nell'archivio"
+        : "Pressa non presente nell'archivio"
+    };
+  }
+
+  const result = window.eseguiVerificaCompatibilita(press, mold);
+
+  if (!result.compatibile) {
+    return {
+      stato: "red",
+      descrizione: "Incompatibilità: ordine non compatibile"
+    };
+  }
+
+  if (result.avvisi.length > 0) {
+    return {
+      stato: "yellow",
+      descrizione: "Compatibile con avvisi da verificare"
+    };
+  }
+
+  return {
+    stato: "green",
+    descrizione: "Compatibile"
+  };
+}
+
+// Link alla verifica completa nella pagina principale.
+function creaLinkVerifica(pressa, stampo) {
+  const params = new URLSearchParams({
+    press: String(pressa),
+    mold: String(stampo)
+  });
+
+  return `./index.html?${params.toString()}`;
+}
+
+function creaBollinoCompatibilita(order) {
+  const stato = statoCompatibilita(order);
+
+  return `
+    <td class="compatibility-cell">
+      <a
+        class="compatibility-badge ${stato.stato}"
+        href="${escapeHTML(creaLinkVerifica(order.pressa, order.stampo))}"
+        target="_blank"
+        rel="noopener"
+        title="${escapeHTML(stato.descrizione)}"
+        aria-label="${escapeHTML(stato.descrizione)}"
+      ></a>
+    </td>
+  `;
 }
 
 async function leggiBIN(url) {
@@ -150,7 +244,7 @@ async function caricaDati() {
 
     pressTableBody.innerHTML = `
       <tr>
-        <td colspan="7" class="empty-cell">
+        <td colspan="8" class="empty-cell">
           Impossibile caricare i dati.
         </td>
       </tr>
@@ -178,7 +272,7 @@ function mostraPresse() {
   if (presses.length === 0) {
     pressTableBody.innerHTML = `
       <tr>
-        <td colspan="7" class="empty-cell">
+        <td colspan="8" class="empty-cell">
           Nessuna pressa presente.
         </td>
       </tr>
@@ -212,6 +306,7 @@ function mostraPresse() {
           <td>${escapeHTML(firstOrder.stampo)}</td>
           <td>${escapeHTML(firstOrder.quantita)} pz</td>
           <td>${escapeHTML(firstOrder.ciclo)} pz/h</td>
+          <td>${calcolaTempo(firstOrder.quantita, firstOrder.ciclo)}</td>
           <td>${escapeHTML(firstOrder.materiale)}</td>
           <td>${pressOrders.length} ord.</td>
         </tr>
@@ -230,7 +325,7 @@ function mostraPresse() {
             </button>
           </td>
 
-          <td colspan="5" class="press-empty">
+          <td colspan="6" class="press-empty">
             Nessun ordine programmato
           </td>
 
@@ -256,7 +351,7 @@ function creaRigaDettaglio(press, pressOrders) {
   if (pressOrders.length === 0) {
     rows = `
       <tr>
-        <td colspan="8" class="empty-cell">
+        <td colspan="9" class="empty-cell">
           Nessun ordine presente su questa pressa.
         </td>
       </tr>
@@ -295,6 +390,7 @@ function creaRigaDettaglio(press, pressOrders) {
           <td>${escapeHTML(order.stampo)}</td>
           <td>${escapeHTML(order.quantita)} pz</td>
           <td>${escapeHTML(order.ciclo)} pz/h</td>
+          <td>${calcolaTempo(order.quantita, order.ciclo)}</td>
           <td>${escapeHTML(order.materiale)}</td>
 
           <td>
@@ -318,6 +414,8 @@ function creaRigaDettaglio(press, pressOrders) {
               </button>
             </div>
           </td>
+
+          ${creaBollinoCompatibilita(order)}
         </tr>
       `;
     });
@@ -325,7 +423,7 @@ function creaRigaDettaglio(press, pressOrders) {
 
   return `
     <tr class="detail-row">
-      <td colspan="7">
+      <td colspan="8">
         <div class="detail-container">
 
           <h3>Ordini della pressa ${escapeHTML(press.numero)}</h3>
@@ -339,8 +437,10 @@ function creaRigaDettaglio(press, pressOrders) {
                   <th>Stampo</th>
                   <th>Quantità</th>
                   <th>Ciclo</th>
+                  <th>Tempo</th>
                   <th>Materiale</th>
                   <th>Azioni</th>
+                  <th>Compatibilità</th>
                 </tr>
               </thead>
 
@@ -348,6 +448,23 @@ function creaRigaDettaglio(press, pressOrders) {
                 ${rows}
               </tbody>
             </table>
+          </div>
+
+          <div class="compatibility-legend">
+            <span class="legend-item">
+              <span class="legend-dot green"></span>
+              Compatibile
+            </span>
+
+            <span class="legend-item">
+              <span class="legend-dot yellow"></span>
+              Compatibile con avvisi
+            </span>
+
+            <span class="legend-item">
+              <span class="legend-dot red"></span>
+              Non compatibile
+            </span>
           </div>
 
         </div>
@@ -371,24 +488,18 @@ function validaOrdine(order) {
   if (!order.pressa) return "Seleziona una pressa.";
   if (!order.ordine) return "Inserisci il numero ordine.";
   if (!order.stampo) return "Inserisci il numero stampo.";
+
   if (!Number.isInteger(order.quantita) || order.quantita <= 0) {
     return "Inserisci una quantità valida.";
   }
+
   if (!Number.isFinite(order.ciclo) || order.ciclo <= 0) {
     return "Inserisci un ciclo di produzione valido.";
   }
+
   if (!order.materiale) return "Inserisci il codice materiale.";
 
   return null;
-}
-
-function creaLinkVerifica(pressa, stampo) {
-  const params = new URLSearchParams({
-    press: String(pressa),
-    mold: String(stampo)
-  });
-
-  return `./index.html?${params.toString()}`;
 }
 
 function mostraEsitoCompatibilita(pressa, stampo, result) {
@@ -402,24 +513,18 @@ function mostraEsitoCompatibilita(pressa, stampo, result) {
     `;
 
     result.incompatibilita.forEach(message => {
-      html += `
-        <p class="error-text">
-          ${escapeHTML(message)}
-        </p>
-      `;
+      html += `<p class="error-text">${escapeHTML(message)}</p>`;
     });
+
   } else if (result.avvisi.length > 0) {
     html += `
       <h3 class="warning-text">Attenzione: sono presenti avvisi</h3>
     `;
 
     result.avvisi.forEach(message => {
-      html += `
-        <p class="warning-text">
-          ${escapeHTML(message)}
-        </p>
-      `;
+      html += `<p class="warning-text">${escapeHTML(message)}</p>`;
     });
+
   } else {
     html += `
       <h3 class="success-text">Compatibilità verificata</h3>
@@ -507,18 +612,17 @@ function preparaSalvataggio(order) {
 
 function mostraErroreCompatibilita(message) {
   compatibilityResult.classList.remove("hidden");
+
   compatibilityResult.innerHTML = `
     <h3 class="error-text">Impossibile procedere</h3>
     <p class="error-text">${escapeHTML(message)}</p>
   `;
+
   pendingOrder = null;
 }
 
 async function aggiornaOrdiniRemoti(mutator) {
-  // Rilegge il BIN prima di ogni modifica per evitare di sovrascrivere
-  // eventuali modifiche effettuate da un'altra sessione.
   const latestOrders = await leggiBIN(`${ORDERS_URL}/latest`);
-
   const updatedOrders = mutator([...latestOrders]);
 
   const response = await fetch(ORDERS_URL, {
@@ -565,8 +669,8 @@ async function salvaOrdineConfermato() {
       return currentOrders;
     });
 
-    expandedPresses.add(String(orderToSave.pressa));
-
+    // Non espande automaticamente la pressa.
+    // Mantiene esattamente lo stato di apertura scelto dall'utente.
     resetForm();
     mostraPresse();
 
@@ -704,7 +808,9 @@ async function modificaPosizione(id, value) {
     posizione !== null &&
     (!Number.isInteger(posizione) || posizione < 1)
   ) {
-    pageStatus.textContent = "La posizione deve essere un numero intero maggiore di zero.";
+    pageStatus.textContent =
+      "La posizione deve essere un numero intero maggiore di zero.";
+
     mostraPresse();
     return;
   }
@@ -742,7 +848,8 @@ async function modificaPosizione(id, value) {
 
   } catch (error) {
     console.error(error);
-    pageStatus.textContent = `Errore aggiornamento posizione: ${error.message}`;
+    pageStatus.textContent =
+      `Errore aggiornamento posizione: ${error.message}`;
   }
 }
 

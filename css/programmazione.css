@@ -66,7 +66,7 @@ footer a:hover {
 
 .panel {
   margin-bottom: 22px;
-  padding: 22px;
+  padding: 20px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -77,7 +77,7 @@ footer a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .section-heading h2 {
@@ -97,21 +97,25 @@ footer a:hover {
   white-space: nowrap;
 }
 
+/* INSERIMENTO ORDINI */
+
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 17px;
+  grid-template-columns: 1.05fr 1fr 1.1fr 0.8fr 0.9fr 1.2fr;
+  gap: 10px;
+  align-items: end;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .field label {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: bold;
 }
 
@@ -120,7 +124,7 @@ footer a:hover {
 .position-input {
   width: 100%;
   min-width: 0;
-  padding: 11px 12px;
+  padding: 10px;
   color: var(--text);
   background: var(--panel-light);
   border: 1px solid var(--border);
@@ -138,11 +142,11 @@ footer a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 13px;
 }
 
 button {
-  padding: 11px 16px;
+  padding: 10px 15px;
   color: white;
   background: var(--accent);
   border: 0;
@@ -178,13 +182,15 @@ button:disabled {
 }
 
 .page-status {
-  margin: 17px 0 0;
+  margin: 14px 0 0;
   color: var(--muted);
   font-size: 13px;
 }
 
+/* RISULTATO COMPATIBILITÀ */
+
 .compatibility-result {
-  margin-top: 18px;
+  margin-top: 16px;
   padding: 15px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -223,6 +229,8 @@ button:disabled {
   margin-top: 12px;
   background: var(--green);
 }
+
+/* TABELLE */
 
 .table-wrapper {
   width: 100%;
@@ -298,7 +306,7 @@ button:disabled {
 }
 
 .detail-table {
-  min-width: 850px;
+  min-width: 1000px;
 }
 
 .detail-table th,
@@ -318,31 +326,79 @@ button:disabled {
   white-space: nowrap;
 }
 
-.order-warning {
-  display: inline-block;
-  margin-top: 5px;
-  color: #f0c45f;
-  font-size: 11px;
-}
-
 .order-error {
-  display: inline-block;
+  display: block;
   margin-top: 5px;
   color: #ff8585;
   font-size: 11px;
 }
 
-.status-pill {
-  display: inline-block;
-  padding: 4px 7px;
-  border-radius: 5px;
-  font-size: 11px;
-  font-weight: bold;
+/* BOLLINI COMPATIBILITÀ */
+
+.compatibility-cell {
+  text-align: center !important;
+  width: 90px;
 }
 
-.status-pill.warning {
-  color: #f0c45f;
-  background: #514322;
+.compatibility-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  text-decoration: none;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  transition: transform 0.15s ease;
+}
+
+.compatibility-badge:hover {
+  transform: scale(1.15);
+}
+
+.compatibility-badge.green {
+  background: var(--green);
+}
+
+.compatibility-badge.yellow {
+  background: var(--yellow);
+}
+
+.compatibility-badge.red {
+  background: var(--red);
+}
+
+.compatibility-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.legend-dot.green {
+  background: var(--green);
+}
+
+.legend-dot.yellow {
+  background: var(--yellow);
+}
+
+.legend-dot.red {
+  background: var(--red);
 }
 
 footer {
@@ -354,13 +410,17 @@ footer {
   font-size: 12px;
 }
 
+/* ADATTAMENTO SCHERMI */
+
+@media (max-width: 1150px) {
+  .form-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 850px) {
   body {
     padding: 14px;
-  }
-
-  .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .panel {
@@ -368,7 +428,7 @@ footer {
   }
 
   .main-table {
-    min-width: 800px;
+    min-width: 950px;
   }
 }
 
@@ -383,7 +443,7 @@ footer {
   }
 
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .section-heading {
