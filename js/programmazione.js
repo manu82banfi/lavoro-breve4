@@ -19,7 +19,7 @@ let pendingOrder = null;
 let expandedPresses = new Set();
 
 const orderForm = document.getElementById("order-form");
-const pressInput = document.getElementById("order-press");
+let pressInput = document.getElementById("order-press");
 const numberInput = document.getElementById("order-number");
 const moldInput = document.getElementById("order-mold");
 const quantityInput = document.getElementById("order-quantity");
@@ -45,10 +45,6 @@ function escapeHTML(value) {
     '"': "&quot;",
     "'": "&#039;"
   })[char]);
-}
-
-function normalizzaNumero(numero) {
-  return String(numero ?? "").trim().toUpperCase();
 }
 
 function numeroPressa(pressa) {
@@ -253,14 +249,31 @@ async function caricaDati() {
 }
 
 function popolaMenuPresse() {
-  pressInput.innerHTML = `<option value="">Seleziona pressa</option>`;
+  const datalist = document.createElement("datalist");
+  datalist.id = "press-list";
 
   presses.forEach(press => {
     const option = document.createElement("option");
+
     option.value = String(press.numero);
-    option.textContent = `Pressa ${press.numero}`;
-    pressInput.appendChild(option);
+    option.label = `Pressa ${press.numero}`;
+
+    datalist.appendChild(option);
   });
+
+  const input = document.createElement("input");
+
+  input.type = "text";
+  input.id = "order-press";
+  input.setAttribute("list", "press-list");
+  input.setAttribute("autocomplete", "off");
+  input.placeholder = "Numero pressa";
+  input.required = true;
+
+  pressInput.replaceWith(input);
+  pressInput = input;
+
+  input.after(datalist);
 }
 
 function mostraPresse() {
@@ -449,24 +462,6 @@ function creaRigaDettaglio(press, pressOrders) {
               </tbody>
             </table>
           </div>
-
-          <div class="compatibility-legend">
-            <span class="legend-item">
-              <span class="legend-dot green"></span>
-              Compatibile
-            </span>
-
-            <span class="legend-item">
-              <span class="legend-dot yellow"></span>
-              Compatibile con avvisi
-            </span>
-
-            <span class="legend-item">
-              <span class="legend-dot red"></span>
-              Non compatibile
-            </span>
-          </div>
-
         </div>
       </td>
     </tr>
@@ -718,7 +713,14 @@ orderForm.addEventListener("submit", event => {
     posizione
   };
 
+  if (editingOrderId) {
+  // Le modifiche agli ordini già esistenti vengono salvate
+  // senza ripetere la procedura di conferma della compatibilità.
+  pendingOrder = order;
+  salvaOrdineConfermato();
+} else {
   preparaSalvataggio(order);
+}
 });
 
 compatibilityResult.addEventListener("click", event => {

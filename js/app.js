@@ -37,10 +37,6 @@ function siNo(value) {
   return value === true ? "Sì" : "No";
 }
 
-function normalizzaNumero(numero) {
-  return window.normalizzaNumero(numero);
-}
-
 function determinaCampata(numero) {
   const match = String(numero).match(/\d+/);
 
